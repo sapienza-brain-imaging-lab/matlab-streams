@@ -1,0 +1,24 @@
+% List the files in your toolbox folder to exclude from packaging.
+% Specify the  file path as a path relative to the toolbox folder. 
+% List only one exclude per line. 
+%
+
+**/resources/project/**/*
+**/*.prj
+**/*.prj.bak
+**/.git/**/*
+**/.svn/**/*
+**/.buildtool/**/*
+**/*.asv
+
+% Special OS files
+**/*~
+**/Thumbs.db
+**/ehthumbs.db
+**/ehthumbs_vista.db
+**/Desktop.ini
+**/._*
+**/*.DS_Store
+**/.AppleDouble
+**/.LSOverride
+**/Icon
