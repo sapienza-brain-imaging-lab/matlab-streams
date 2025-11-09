@@ -401,7 +401,7 @@ classdef reader < handle
 
 			n = num * dataSize;
 			data = read(this.stream, n);
-			if length(data) < n
+			if isfinite(n) && length(data) < n
 				error('stream:input:toosmall', 'Cannot read further: source too small.');
 			end
 
