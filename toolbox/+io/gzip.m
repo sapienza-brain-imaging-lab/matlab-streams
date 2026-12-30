@@ -20,40 +20,25 @@ classdef gzip
 	
 	methods (Access = public, Static)
 		function dat = inflate (dat)
-			% io.gzip.inflate    Decompress gzipped stream of bytes
+			% io.gzip.inflate    Decompress a stream of bytes in ZLIB format
 			%   FORMAT M = io.gzip.inflate(Z)
 			%   Z  -  compressed variable to decompress (uint8 vector)
 			%   M  -  decompressed output
-			
-			% Carefully tested, but no warranty; use at your own risk.
-			% Michael Kleder, Nov 2005
-			% Modified by Guillaume Flandin, May 2008
-			
-			outputStream = java.io.ByteArrayOutputStream();
-			inflater = java.util.zip.InflaterOutputStream(outputStream);
-			write(inflater, typecast(dat(:),'uint8'));
-			close(inflater);
-			dat = typecast(outputStream.toByteArray,'uint8');
-			close(outputStream);
+
+			id = stream.internal.zlibmex('openInflate', false);
+			cleanup = onCleanup(@()stream.internal.zlibmex('close', id));
+			dat = stream.internal.zlibmex('inflate', id, typecast(dat(:), 'uint8'), 0, Inf);
 		end
-		
+
 		function dat = deflate (dat)
-			% io.gzip.deflate  Losslessly compress data using gzip
+			% io.gzip.deflate  Losslessly compress data in ZLIB format
 			%   FORMAT Z = io.gzip.deflate(M)
 			%   M  -  byte stream to compress
 			%   Z  -  compressed output
-			
-			% This function uses the public domain ZLIB Deflater algorithm.
-			% Carefully tested, but no warranty; use at your own risk.
-			% Michael Kleder, Nov 2005
-			% Modified by Guillaume Flandin, May 2008
-			
-			outputStream = java.io.ByteArrayOutputStream();
-			deflater = java.util.zip.DeflaterOutputStream(outputStream);
-			write(deflater, typecast(dat(:),'uint8'));
-			close(deflater);
-			dat = typecast(outputStream.toByteArray,'uint8');
-			close(outputStream);
+
+			id = stream.internal.zlibmex('openDeflate', false);
+			cleanup = onCleanup(@()stream.internal.zlibmex('close', id));
+			dat = stream.internal.zlibmex('deflate', id, typecast(dat(:), 'uint8'), true);
 		end
 	end
 end

@@ -54,13 +54,9 @@ classdef MemoryInputStream < stream.input.InputStream
 		end
 
 		function data = readData (this, num)
-			if isfinite(num)
-				data = this.data(this.pos:(this.pos+num));
-				this.pos = this.pos + num;
-			else
-				data = this.data(this.pos:end);
-				this.pos = length(this.data);
-			end
+			last = min(this.pos + num, length(this.data));
+			data = this.data(this.pos+1:last)';
+			this.pos = last;
 		end
 
 		function closeStream (~)

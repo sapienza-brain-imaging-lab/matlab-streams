@@ -21,12 +21,8 @@ classdef DeflaterOutputStream < stream.output.OutputStream
 		hasHeader(1,1)	logical     % True to write a GZIP header
 	end
 
-	properties (Access = private)
-		headerWritten	= false    % True if GZIP header has been written
-		deflaterObject              % Java Deflater object for compression
-		deflateMethod              % Cached Java method handle for deflate()
-		pipeInput                  % Java PipedInputStream for buffering
-		pipeOutput                 % Java PipedOutputStream for buffering
+	properties (Access = private, Transient)
+		deflater		= []		% Identifier for zlibmex, after the first write
 	end
 
 	properties (Access = private, Constant)
@@ -56,50 +52,19 @@ classdef DeflaterOutputStream < stream.output.OutputStream
 
 	methods (Access = protected)
 		function writeData (this, data)
-			prepareDeflation(this);
-			n = length(data);
-			chunkDim = min(n, this.bufferSize);
-			chunk = [0, chunkDim:chunkDim:n-1, n];
-			for i=1:length(chunk)-1
-				write(this.deflaterObject, data(chunk(i)+1:chunk(i+1)));
-				flushCompressedData(this);
+			if isempty(this.deflater)
+				this.deflater = stream.internal.zlibmex('openDeflate', this.hasHeader);
+			end
+			for i=1:this.bufferSize:length(data)
+				chunk = data(i:min(i + this.bufferSize - 1, end));
+				write(this.destination, stream.internal.zlibmex('deflate', this.deflater, chunk, false));
 			end
 		end
 
 		function closeStream (this)
-			if ~isempty(this.deflaterObject)
-				this.deflaterObject.finish();
-				flushCompressedData(this);
-			end
-		end
-	end
-
-	methods (Access = private)
-		function prepareDeflation (this)
-			if ~this.headerWritten
-				this.pipeOutput = java.io.PipedOutputStream;
-				this.pipeInput = java.io.PipedInputStream(this.pipeOutput, this.bufferSize*2);
-				if this.hasHeader
-					this.deflaterObject = java.util.zip.GZIPOutputStream(this.pipeOutput);
-				else
-					this.deflaterObject = java.util.zip.DeflaterOutputStream(this.pipeOutput);
-				end
-				this.deflateMethod = stream.internal.JavaMethod('java.io.PipedInputStream', 'read', '[B', java.lang.Integer.TYPE, java.lang.Integer.TYPE);
-				this.headerWritten = true;
-			end
-		end
-
-		function flushCompressedData (this)
-			n = available(this.pipeInput);
-			if n > 0
-				chunkDim = min(n, this.bufferSize);
-				buf = zeros(1, max(chunkDim, 2), 'int8');
-				while available(this.pipeInput)
-					[count, cdata] = call(this.deflateMethod, this.pipeInput, buf, int32(0), int32(chunkDim));
-					if count > 0
-						write(this.destination, typecast(cdata(1:count), 'uint8'));
-					end
-				end
+			if ~isempty(this.deflater)
+				write(this.destination, stream.internal.zlibmex('deflate', this.deflater, uint8.empty, true));
+				stream.internal.zlibmex('close', this.deflater);
 			end
 		end
 	end

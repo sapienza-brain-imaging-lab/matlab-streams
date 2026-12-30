@@ -67,8 +67,8 @@ For more information, refer to:
 
 ## System Requirements
 
-- MATLAB R2021b or later
-- Java Runtime Environment (JRE)
+- MATLAB R2024b or later
+- Java Runtime Environment (JRE), only for ZIP files and Java streams
 
 ## Project Structure
 
@@ -79,7 +79,11 @@ toolbox/
 │   ├── +input/      # Input streams
 │   └── +output/     # Output streams
 └── doc/             # Documentation
+source/              # Source code of the MEX files
 ```
+
+GZIP files are read and written by `stream.internal.zlibmex`, a MEX file made with [zlib](https://zlib.net).
+`source/build.sh` compiles it for all platforms, on a Mac with Docker.
 
 ## Contributing
 

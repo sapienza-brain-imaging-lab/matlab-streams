@@ -1,6 +1,9 @@
 # Release files
 release/
 
+# Build cache
+.buildtool/
+
 # Autosave files
 *.asv
 *.m~
@@ -10,9 +13,6 @@ release/
 
 # Derived content-obscured files
 *.p
-
-# Compiled MEX files
-*.mex*
 
 # Packaged app and toolbox files
 *.mlappinstall
