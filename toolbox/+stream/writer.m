@@ -138,7 +138,7 @@ classdef writer < handle
             %WRITE Write data to the binary stream
             %   WRITE(W, DATA) writes the contents of DATA to the stream. DATA
             %   can be:
-            %   * A numeric array (any type)
+            %   * A numeric array (any type), written in column order
             %   * A character array
             %   * A scalar string
             %
@@ -147,9 +147,10 @@ classdef writer < handle
             %   is used for conversion.
 			arguments
 				this(1,1)	stream.writer
-				data(:,1)
+				data
 			end
 
+			data = data(:);
 			if ischar(data)
 				data = unicode2native(data, this.textEncoding);
 			elseif isstring(data) && isscalar(data)

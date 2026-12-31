@@ -44,6 +44,19 @@ classdef WriterTest < matlab.unittest.TestCase
                 'Written data does not match input');
         end
         
+        function testMatrix(testCase)
+            % Matrices are written in column order
+            value = magic(4);
+            writer = stream.writer(testCase.TestFile);
+            writer.write(value);
+            writer.close();
+
+            reader = stream.reader(testCase.TestFile);
+            result = reader.readDouble([4 4]);
+            reader.close();
+            testCase.verifyEqual(result, value);
+        end
+
         function testEndianness(testCase)
             % Test endianness handling
             value = uint16([256 257]);
